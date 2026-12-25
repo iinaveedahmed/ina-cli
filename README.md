@@ -19,7 +19,7 @@ configs to match.
 curl -fsSL https://raw.githubusercontent.com/iinaveedahmed/ina-cli/master/install.sh | bash
 ```
 
-Arch-based Linux, Debian/Ubuntu and macOS · fish 4+ · [all functions](docs/FUNCTIONS.md) ·
+**[Website](https://iinaveedahmed.github.io/ina-cli/)** · Arch-based Linux, Debian/Ubuntu and macOS · fish 4+ · [all functions](docs/FUNCTIONS.md) ·
 [all aliases](docs/ALIAS.md) · `man ina-cli`
 
 ## Highlights

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en" data-flavor="mocha">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ina-cli · a batteries-included fish shell</title>
+<meta name="description" content="A batteries-included fish shell setup: AI that turns plain English into one command, a live podman dashboard, fzf + delta git browsers, modern CLI tools, and an installer that backs up everything it touches.">
+<meta property="og:title" content="ina-cli · a batteries-included fish shell">
+<meta property="og:description" content="AI in your shell, podmon, fzf + delta git browsers, modern CLI tools, 90+ documented functions and aliases.">
+<meta property="og:image" content="https://iinaveedahmed.github.io/ina-cli/images/tour.png">
+<meta property="og:url" content="https://iinaveedahmed.github.io/ina-cli/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1e1e2e">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231e1e2e'/><text x='12' y='44' font-family='monospace' font-size='34' font-weight='700' fill='%23cba6f7'>❯</text><rect x='36' y='38' width='16' height='6' rx='2' fill='%23a6e3a1'/></svg>">
+<style>
+/* Catppuccin palettes (MIT, https://github.com/catppuccin/catppuccin) */
+:root, [data-flavor="mocha"] {
+  --base:#1e1e2e; --mantle:#181825; --crust:#11111b;
+  --surface0:#313244; --surface1:#45475a; --surface2:#585b70;
+  --overlay0:#6c7086; --subtext0:#a6adc8; --text:#cdd6f4;
+  --mauve:#cba6f7; --red:#f38ba8; --peach:#fab387; --yellow:#f9e2af;
+  --green:#a6e3a1; --teal:#94e2d5; --sky:#89dceb; --blue:#89b4fa;
+  --lavender:#b4befe; --pink:#f5c2e7;
+}
+[data-flavor="macchiato"] {
+  --base:#24273a; --mantle:#1e2030; --crust:#181926;
+  --surface0:#363a4f; --surface1:#494d64; --surface2:#5b6078;
+  --overlay0:#6e738d; --subtext0:#a5adcb; --text:#cad3f5;
+  --mauve:#c6a0f6; --red:#ed8796; --peach:#f5a97f; --yellow:#eed49f;
+  --green:#a6da95; --teal:#8bd5ca; --sky:#91d7e3; --blue:#8aadf4;
+  --lavender:#b7bdf8; --pink:#f5bde6;
+}
+[data-flavor="frappe"] {
+  --base:#303446; --mantle:#292c3c; --crust:#232634;
+  --surface0:#414559; --surface1:#51576d; --surface2:#626880;
+  --overlay0:#737994; --subtext0:#a5adce; --text:#c6d0f5;
+  --mauve:#ca9ee6; --red:#e78284; --peach:#ef9f76; --yellow:#e5c890;
+  --green:#a6d189; --teal:#81c8be; --sky:#99d1db; --blue:#8caaee;
+  --lavender:#babbf1; --pink:#f4b8e4;
+}
+[data-flavor="latte"] {
+  --base:#eff1f5; --mantle:#e6e9ef; --crust:#dce0e8;
+  --surface0:#ccd0da; --surface1:#bcc0cc; --surface2:#acb0be;
+  --overlay0:#9ca0b0; --subtext0:#6c6f85; --text:#4c4f69;
+  --mauve:#8839ef; --red:#d20f39; --peach:#fe640b; --yellow:#df8e1d;
+  --green:#40a02b; --teal:#179299; --sky:#04a5e5; --blue:#1e66f5;
+  --lavender:#7287fd; --pink:#ea76cb;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0; background: var(--base); color: var(--text);
+  font: 16px/1.65 "JetBrains Mono", "JetBrainsMono Nerd Font", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  transition: background .25s, color .25s;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, kbd { font-family: inherit; }
+code { background: var(--surface0); color: var(--pink); padding: .1em .4em; border-radius: 5px; font-size: .92em; }
+kbd { background: var(--surface0); border: 1px solid var(--surface1); border-bottom-width: 3px; padding: 0 .4em; border-radius: 5px; font-size: .85em; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+/* ---- top bar: a starship-style prompt ---- */
+header.bar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--mantle) 88%, transparent);
+  backdrop-filter: blur(10px); border-bottom: 1px solid var(--surface0);
+}
+header.bar .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+.prompt { display: flex; align-items: stretch; font-weight: 700; font-size: 14px; }
+.prompt span { padding: 3px 12px 3px 16px; color: var(--crust); position: relative;
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%, 10px 50%); margin-right: -6px; }
+.prompt span:first-child { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); border-radius: 6px 0 0 6px; padding-left: 12px; }
+.prompt .s1 { background: var(--peach); } .prompt .s2 { background: var(--yellow); } .prompt .s3 { background: var(--green); }
+nav.links { display: flex; gap: 18px; margin-left: auto; font-size: 14px; }
+nav.links a { color: var(--subtext0); }
+nav.links a:hover { color: var(--mauve); text-decoration: none; }
+.flavors { display: flex; gap: 6px; margin-left: 8px; }
+.flavors button {
+  width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--surface1); cursor: pointer; padding: 0;
+}
+.flavors button[aria-pressed="true"] { border-color: var(--text); transform: scale(1.15); }
+.flavors [data-f="latte"] { background: #eff1f5; } .flavors [data-f="frappe"] { background: #303446; }
+.flavors [data-f="macchiato"] { background: #24273a; } .flavors [data-f="mocha"] { background: #1e1e2e; }
+@media (max-width: 760px) { nav.links { display: none; } .flavors { margin-left: auto; } }
+
+/* ---- hero ---- */
+.hero { padding: 72px 0 40px; display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; }
+@media (max-width: 960px) { .hero { grid-template-columns: 1fr; padding-top: 44px; } }
+.eyebrow { color: var(--green); font-size: 14px; }
+.eyebrow::before { content: "❯ "; color: var(--mauve); }
+h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.1; margin: 12px 0 18px; letter-spacing: -.02em; }
+h1 .accent { background: linear-gradient(90deg, var(--mauve), var(--pink), var(--peach)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lede { color: var(--subtext0); font-size: 17px; margin: 0 0 26px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+.badge { font-size: 12px; border: 1px solid var(--surface1); border-radius: 999px; padding: 2px 10px; color: var(--subtext0); }
+.badge b { color: var(--text); font-weight: 600; }
+
+/* install box */
+.install { background: var(--mantle); border: 1px solid var(--surface0); border-radius: 12px; overflow: hidden; }
+.tabs { display: flex; border-bottom: 1px solid var(--surface0); }
+.tabs button { background: none; border: 0; color: var(--subtext0); font: inherit; font-size: 13px; padding: 9px 16px; cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button[aria-selected="true"] { color: var(--mauve); border-bottom-color: var(--mauve); }
+.cmd[hidden] { display: none; }
+.cmd { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; }
+.cmd pre { margin: 0; flex: 1; white-space: pre-wrap; word-break: break-all; font-size: 13.5px; color: var(--text); }
+.cmd pre .d { color: var(--green); user-select: none; }
+.copy { background: var(--surface0); color: var(--text); border: 0; border-radius: 7px; font: inherit; font-size: 12px; padding: 5px 10px; cursor: pointer; flex: none; }
+.copy:hover { background: var(--surface1); }
+.copy.ok { background: var(--green); color: var(--crust); }
+.cta { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 9px; font-weight: 600; font-size: 14px; }
+.btn.primary { background: var(--mauve); color: var(--crust); }
+.btn.ghost { border: 1px solid var(--surface1); color: var(--text); }
+.btn:hover { text-decoration: none; filter: brightness(1.08); }
+
+/* ---- terminal window ---- */
+.term { background: var(--mantle); border: 1px solid var(--surface0); border-radius: 14px; box-shadow: 0 24px 60px -20px rgba(0,0,0,.55); overflow: hidden; }
+.term .chrome { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: var(--crust); }
+.term .chrome i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+.term .chrome i:nth-child(1) { background: var(--red); } .term .chrome i:nth-child(2) { background: var(--yellow); } .term .chrome i:nth-child(3) { background: var(--green); }
+.term .chrome span { margin: 0 auto; font-size: 12px; color: var(--overlay0); transform: translateX(-20px); }
+.screen { padding: 18px 20px 22px; font-size: 14px; min-height: 340px; white-space: pre-wrap; }
+.screen .ln { display: block; min-height: 1.65em; }
+.p { color: var(--green); } .m { color: var(--mauve); } .c { color: var(--teal); } .y { color: var(--yellow); }
+.b { color: var(--blue); } .dim { color: var(--overlay0); } .r { color: var(--red); } .pk { color: var(--pink); } .o { color: var(--peach); }
+.cursor { display: inline-block; width: .6em; height: 1.15em; vertical-align: -.2em; background: var(--text); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.shot { display: block; border-radius: 12px; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(0,0,0,.6); transition: transform .25s; }
+.shot:hover { transform: translateY(-3px) scale(1.01); }
+.shot img { display: block; width: 100%; height: auto; }
+
+/* ---- sections ---- */
+section { padding: 64px 0; }
+section + section { border-top: 1px solid var(--surface0); }
+h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 10px; letter-spacing: -.01em; }
+h2::before { content: "# "; color: var(--overlay0); }
+.sub { color: var(--subtext0); margin: 0 0 34px; max-width: 760px; }
+.feature { display: grid; grid-template-columns: 1fr 1.35fr; gap: 44px; align-items: center; margin: 0 0 72px; }
+.feature:last-child { margin-bottom: 0; }
+.feature.flip > :first-child { order: 2; }
+@media (max-width: 960px) { .feature, .feature.flip { grid-template-columns: 1fr; } .feature.flip > :first-child { order: 0; } }
+.feature h3 { font-size: 22px; margin: 0 0 10px; }
+.feature h3 .tag { font-size: 13px; color: var(--crust); background: var(--c, var(--mauve)); padding: 1px 9px; border-radius: 6px; margin-right: 8px; vertical-align: 3px; font-weight: 700; }
+.feature p { color: var(--subtext0); margin: 0 0 14px; }
+.feature ul { padding: 0; margin: 0; list-style: none; color: var(--subtext0); font-size: 14.5px; }
+.feature li { padding-left: 22px; position: relative; margin: 6px 0; }
+.feature li::before { content: "✓"; position: absolute; left: 0; color: var(--green); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
+
+/* grids */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.card { background: var(--mantle); border: 1px solid var(--surface0); border-radius: 12px; padding: 18px 20px; transition: border-color .2s, transform .2s; }
+.card:hover { border-color: var(--mauve); transform: translateY(-2px); }
+.card h4 { margin: 0 0 8px; font-size: 15px; color: var(--c, var(--mauve)); }
+.card p { margin: 0; color: var(--subtext0); font-size: 13.5px; }
+.card code { font-size: 12.5px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--surface0); vertical-align: top; }
+th { color: var(--overlay0); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; }
+td:first-child { white-space: nowrap; }
+.tablewrap { overflow-x: auto; background: var(--mantle); border: 1px solid var(--surface0); border-radius: 12px; }
+
+.steps { counter-reset: s; display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+.steps li { counter-increment: s; background: var(--mantle); border: 1px solid var(--surface0); border-radius: 12px; padding: 14px 18px 14px 58px; position: relative; color: var(--subtext0); font-size: 14.5px; }
+.steps li::before { content: counter(s); position: absolute; left: 16px; top: 13px; width: 28px; height: 28px; border-radius: 8px; background: var(--surface0); color: var(--mauve); display: grid; place-items: center; font-weight: 700; }
+.steps b { color: var(--text); }
+
+.code { background: var(--mantle); border: 1px solid var(--surface0); border-radius: 12px; padding: 16px 18px; font-size: 13.5px; overflow-x: auto; white-space: pre; margin: 0; }
+
+footer { border-top: 1px solid var(--surface0); padding: 32px 0 48px; color: var(--overlay0); font-size: 13px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+footer a { color: var(--subtext0); }
+
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s, transform .6s; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } .cursor { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="prompt" href="#" aria-label="ina-cli home"><span class="s1">~</span><span class="s2">ina-cli</span><span class="s3">v1.0.0</span></a>
+    <nav class="links">
+      <a href="#features">features</a>
+      <a href="#install">install</a>
+      <a href="#ai">ai</a>
+      <a href="#inside">inside</a>
+      <a href="https://github.com/iinaveedahmed/ina-cli">github</a>
+    </nav>
+    <div class="flavors" role="group" aria-label="Catppuccin flavour">
+      <button data-f="latte" title="Latte" aria-label="Latte"></button>
+      <button data-f="frappe" title="Frappé" aria-label="Frappé"></button>
+      <button data-f="macchiato" title="Macchiato" aria-label="Macchiato"></button>
+      <button data-f="mocha" title="Mocha" aria-label="Mocha" aria-pressed="true"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">fish · kitty · starship · AI</div>
+      <h1>A batteries&#8209;included <span class="accent">fish shell</span>.</h1>
+      <p class="lede">AI that turns plain English into one shell command, a live podman dashboard,
+        fzf&nbsp;+&nbsp;delta git browsers and modern CLI tools wired in. 90+ documented functions and
+        aliases, and an installer that backs up everything it touches.</p>
+      <div class="badges">
+        <span class="badge"><b>MIT</b> license</span>
+        <span class="badge"><b>Linux</b> · Arch, Debian, Ubuntu</span>
+        <span class="badge"><b>macOS</b></span>
+        <span class="badge"><b>fish</b> 4+</span>
+      </div>
+      <div class="install" id="hero-install">
+        <div class="tabs" role="tablist">
+          <button role="tab" aria-selected="true" data-tab="curl">curl</button>
+          <button role="tab" aria-selected="false" data-tab="git">git clone</button>
+        </div>
+        <div class="cmd" data-panel="curl"><pre><span class="d">$ </span>curl -fsSL https://raw.githubusercontent.com/iinaveedahmed/ina-cli/master/install.sh | bash</pre><button class="copy">copy</button></div>
+        <div class="cmd" data-panel="git" hidden><pre><span class="d">$ </span>git clone https://github.com/iinaveedahmed/ina-cli ~/.local/share/ina-cli
+<span class="d">$ </span>~/.local/share/ina-cli/install.sh</pre><button class="copy">copy</button></div>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#features">See it in action ↓</a>
+        <a class="btn ghost" href="https://github.com/iinaveedahmed/ina-cli">★ GitHub</a>
+      </div>
+    </div>
+
+    <div class="term" aria-label="Animated terminal demo">
+      <div class="chrome"><i></i><i></i><i></i><span>fish — ~/projects/shop</span></div>
+      <div class="screen" id="demo"><noscript>❯ ai find files over 1GB in my home folder
+  ❯ fd -t f -S +1G . ~
+  [a]ccept  [e]xecute  [i]gnore</noscript></div>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Highlights</h2>
+    <p class="sub">Everything below is real output, captured from a fresh install in a Catppuccin Mocha terminal.</p>
+
+    <div class="feature reveal">
+      <div>
+        <h3><span class="tag">ai</span>Plain English → one command</h3>
+        <p><code>ai</code> turns a request, or a mistyped command, into <b>exactly one</b> shell command and waits for a single key.</p>
+        <ul>
+          <li><kbd>a</kbd> accept: puts it on your prompt to edit</li>
+          <li><kbd>e</kbd> execute: runs it now</li>
+          <li><kbd>i</kbd> ignore: nothing runs</li>
+          <li>Destructive commands get a red warning in the preview</li>
+          <li>Knows your installed tools, so it answers with <code>fd</code>, <code>rg</code>, <code>eza</code>…</li>
+        </ul>
+      </div>
+      <a class="shot" href="images/tour.png"><img src="images/tour.png" alt="A fish session: ai suggests an fd command, then z shop, ls with icons and jq on package.json" loading="lazy" width="1888" height="1290"></a>
+    </div>
+
+    <div class="feature flip reveal">
+      <div>
+        <h3><span class="tag" style="--c:var(--blue)">explain</span>Answers, rendered</h3>
+        <p><code>explain</code> breaks down a command flag by flag, or answers a question, as rendered markdown. Pipe anything in as context.</p>
+        <ul>
+          <li><code>explain tar -czf out.tgz dir/</code></li>
+          <li><code>kubectl get pods | explain why is one restarting?</code></li>
+          <li>Works with Gemini, OpenAI or Anthropic: the fastest wins</li>
+        </ul>
+      </div>
+      <a class="shot" href="images/explain.png"><img src="images/explain.png" alt="explain breaking down a tar command as rendered markdown" loading="lazy"></a>
+    </div>
+
+    <div class="feature reveal">
+      <div>
+        <h3><span class="tag" style="--c:var(--green)">podmon</span>A live dashboard for podman</h3>
+        <p>CPU and memory graphs per container and per compose project, live logs, and one-key actions.</p>
+        <ul>
+          <li><kbd>⏎</kbd> shell in, <kbd>s</kbd> start/stop, <kbd>r</kbd> restart, <kbd>d</kbd> remove</li>
+          <li><kbd>l</kbd> full logs, <kbd>a</kbd> all/running</li>
+          <li><kbd>Tab</kbd> images, volumes and networks with safe cleanup</li>
+          <li>Talks to the podman API socket when it can: light on CPU</li>
+        </ul>
+      </div>
+      <a class="shot" href="images/podmon.png"><img src="images/podmon.png" alt="podmon showing a compose project with four containers, graphs and logs" loading="lazy"></a>
+    </div>
+
+    <div class="reveal" style="margin-bottom:72px">
+      <h3 style="font-size:22px;margin:0 0 10px"><span class="tag" style="--c:var(--peach);font-size:13px;color:var(--crust);background:var(--peach);padding:1px 9px;border-radius:6px;margin-right:8px;vertical-align:3px">git</span>Git, browsable</h3>
+      <p style="color:var(--subtext0);margin:0 0 22px;max-width:820px"><code>glo</code> browses history and <code>gdiff</code> your uncommitted changes, both in fzf with delta-highlighted previews (stage, unstage and edit straight from <code>gdiff</code>). Plus <code>gcom</code> for Conventional Commits, with <code>gcom --ai</code> to draft the message from the staged diff.</p>
+      <div class="pair">
+        <a class="shot" href="images/glo.png"><img src="images/glo.png" alt="glo: commit list with a delta diff preview" loading="lazy"></a>
+        <a class="shot" href="images/gdiff.png"><img src="images/gdiff.png" alt="gdiff: changed files with a delta diff preview" loading="lazy"></a>
+      </div>
+    </div>
+
+    <div class="feature flip reveal">
+      <div>
+        <h3><span class="tag" style="--c:var(--yellow)">install.sh</span>An installer that asks first</h3>
+        <p>Pick components, see which of 25 tools you have, choose a free Nerd Font, and get a backup of every file it replaces.</p>
+        <ul>
+          <li>pacman, apt or brew: only what you tick</li>
+          <li>Symlinks stay symlinks; your <code>config.fish</code> is never touched</li>
+          <li><code>ina-cli uninstall</code> puts the originals back</li>
+          <li>Non-interactive: <code>--yes</code>, <code>--all</code>, <code>--components …</code></li>
+        </ul>
+      </div>
+      <a class="shot" href="images/installer.png"><img src="images/installer.png" alt="The installer: component menu, tools overview and font picker" loading="lazy"></a>
+    </div>
+
+    <div class="feature reveal">
+      <div>
+        <h3><span class="tag" style="--c:var(--lavender)">F1</span>Everything documented</h3>
+        <p><code>man ina-cli</code>, or <kbd>F1</kbd> in kitty, covers every function, alias and key binding with examples.</p>
+        <ul>
+          <li>A test-suite gate fails if anything is undocumented or untested</li>
+          <li>Quick lists: <a href="https://github.com/iinaveedahmed/ina-cli/blob/master/docs/FUNCTIONS.md">FUNCTIONS.md</a> and <a href="https://github.com/iinaveedahmed/ina-cli/blob/master/docs/ALIAS.md">ALIAS.md</a></li>
+        </ul>
+      </div>
+      <a class="shot" href="images/help.png"><img src="images/help.png" alt="man ina-cli open at the AI section" loading="lazy"></a>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="sub">Needs <code>bash</code>, <code>git</code> and <code>curl</code>. ina-cli needs fish 4+; on Debian/Ubuntu with fish 3.x the installer can add fish's official repository. Then run <code>exec fish</code>.</p>
+    <ol class="steps">
+      <li><b>Components</b>: fish (always) and AI helpers are on by default; the SSH agent, starship, kitty and podman resource limits are opt-in.</li>
+      <li><b>CLI tools</b>: shows every tool ina-cli can use and installs the missing ones you tick. All optional: a feature whose tool is missing simply stays off.</li>
+      <li><b>Fonts</b>: JetBrainsMono, FiraCode, Cascadia Code, Hack, Meslo, Source Code Pro, Iosevka or Ubuntu Mono, all free Nerd Fonts.</li>
+      <li><b>Configs</b>: backs up every file it would replace, then deploys.</li>
+      <li><b>Done</b>: optionally makes fish your login shell.</li>
+    </ol>
+    <div style="height:28px"></div>
+    <pre class="code"><span class="dim"># keep it up to date, or change your mind</span>
+<span class="p">❯</span> ina-cli update      <span class="dim"># git pull + redeploy your components</span>
+<span class="p">❯</span> ina-cli install     <span class="dim"># add/remove components</span>
+<span class="p">❯</span> ina-cli doctor      <span class="dim"># tools, AI keys, SSH agent, git</span>
+<span class="p">❯</span> ina-cli uninstall   <span class="dim"># remove ina-cli, put back the originals</span></pre>
+  </div>
+</section>
+
+<section id="ai">
+  <div class="wrap">
+    <h2>AI, with any provider</h2>
+    <p class="sub">You don't pick a provider: ina-cli does. Set one or more keys and it benchmarks every available model in parallel, uses the fastest and falls back to the next if one fails. Nothing is sent anywhere until you set a key, and only when you ask.</p>
+    <div class="grid" style="margin-bottom:28px">
+      <div class="card" style="--c:var(--blue)"><h4>Gemini</h4><p><code>set -Ux GEMINI_API_KEY …</code><br>2.5 Flash-Lite and Flash</p></div>
+      <div class="card" style="--c:var(--green)"><h4>OpenAI</h4><p><code>set -Ux OPENAI_API_KEY …</code><br>GPT-4o mini</p></div>
+      <div class="card" style="--c:var(--peach)"><h4>Anthropic</h4><p><code>set -Ux ANTHROPIC_API_KEY …</code><br>Claude Haiku and Sonnet</p></div>
+      <div class="card" style="--c:var(--mauve)"><h4>ai-bench</h4><p>Re-rank every backend by response time. <code>ai-backend set</code> pins one.</p></div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>ai &lt;request&gt;</code></td><td>One shell command, previewed: <b>a</b>ccept, <b>e</b>xecute or <b>i</b>gnore. No args: fix the last failed command.</td></tr>
+          <tr><td><code>explain &lt;cmd or question&gt;</code></td><td>Explanation or answer as rendered markdown; piped input is context.</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>Insert</kbd></td><td>Rewrite what you typed into a command.</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>G</kbd></td><td>On an empty prompt: fix the last failed command.</td></tr>
+          <tr><td><code>gcom --ai</code></td><td>Draft a Conventional Commit message from the staged diff.</td></tr>
+          <tr><td>unknown command</td><td><span class="y">💡 did you mean: …</span> Off by default: <code>set -U AI_CNF_ENABLE 1</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="inside">
+  <div class="wrap">
+    <h2>What's inside</h2>
+    <p class="sub">40 functions and 51 aliases, each with a test and a man-page entry. Modern tools only replace the classics when they're installed.</p>
+    <div class="grid">
+      <div class="card" style="--c:var(--peach)"><h4>Git</h4><p><code>gcom</code> <code>gacp</code> <code>gcnb</code> <code>gbr</code> <code>glo</code> <code>gdiff</code> <code>gdrop</code></p></div>
+      <div class="card" style="--c:var(--green)"><h4>Containers</h4><p><code>podmon</code> <code>ds</code> <code>dstopall</code> <code>drmall</code>, docker/podman aliases</p></div>
+      <div class="card" style="--c:var(--blue)"><h4>System</h4><p><code>sysupdate</code> <code>port</code> <code>killport</code> <code>extract</code> <code>myip</code> <code>mkcd</code> <code>dotenv</code></p></div>
+      <div class="card" style="--c:var(--red)"><h4>Load testing</h4><p><code>loadtest</code> <code>loadtest-cmp</code>: k6 from a pasted curl command</p></div>
+      <div class="card" style="--c:var(--yellow)"><h4>Cloud</h4><p><code>awsp</code> <code>tfw</code> <code>tfviz</code>, AWS and Terraform aliases</p></div>
+      <div class="card" style="--c:var(--lavender)"><h4>Kitty</h4><p><code>ksession</code> <code>tabcolor</code>, <kbd>F1</kbd> opens the manual</p></div>
+      <div class="card" style="--c:var(--teal)"><h4>Modern tools</h4><p>ls→eza · grep→rg · find→fd · cat→bat · du→dust · ps→procs · top→btm · <code>z</code></p></div>
+      <div class="card" style="--c:var(--pink)"><h4>SSH (opt-in)</h4><p>Reuses your agent (Keychain, gnome-keyring, <code>ssh -A</code>) and loads your keys</p></div>
+    </div>
+
+    <div style="height:48px"></div>
+    <h2>Make it yours</h2>
+    <p class="sub">ina-cli never overwrites these, so updates never clobber your settings.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>File</th><th>For</th></tr></thead>
+        <tbody>
+          <tr><td><code>~/.config/ina-cli/local.fish</code></td><td>Your aliases, PATH, <code>INA_SSH_KEYS</code>, <code>INA_WEATHER_CITY</code>, AI candidates…</td></tr>
+          <tr><td><code>~/.config/kitty/local.conf</code></td><td>Kitty font, size and key overrides</td></tr>
+          <tr><td><code>~/.config/fish/conf.d/zz-*.fish</code></td><td>Overriding an ina-cli alias or function</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="height:48px"></div>
+    <h2>Using an AI coding assistant?</h2>
+    <p class="sub">Claude Code, Codex and Antigravity don't run commands in your interactive shell, so they never see the aliases. One command adds a block to their permanent instructions so they use <code>rg</code>, <code>fd</code>, <code>bat</code>… by name.</p>
+    <pre class="code"><span class="p">❯</span> ina-cli prompt &gt;&gt; ~/.claude/CLAUDE.md     <span class="dim"># or ~/.codex/AGENTS.md, ~/.gemini/GEMINI.md</span></pre>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>ina-cli · <a href="https://github.com/iinaveedahmed/ina-cli/blob/master/LICENSE">MIT</a> · <a href="https://github.com/iinaveedahmed/ina-cli/blob/master/CHANGELOG.md">changelog</a> · <a href="https://github.com/iinaveedahmed/ina-cli/blob/master/.github/CONTRIBUTING.md">contributing</a></span>
+    <span>Colours: <a href="https://catppuccin.com">Catppuccin</a> (MIT)</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
+
+  // ---- flavour switcher (remembered) ----
+  const buttons = document.querySelectorAll('.flavors button');
+  const setFlavor = f => {
+    root.dataset.flavor = f;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+    meta.content = getComputedStyle(root).getPropertyValue('--base').trim();
+    try { localStorage.setItem('ina-flavor', f); } catch (_) {}
+  };
+  buttons.forEach(b => b.addEventListener('click', () => setFlavor(b.dataset.f)));
+  try { const saved = localStorage.getItem('ina-flavor'); if (saved) setFlavor(saved); } catch (_) {}
+
+  // ---- install tabs + copy ----
+  document.querySelectorAll('.tabs button').forEach(t => t.addEventListener('click', () => {
+    const box = t.closest('.install');
+    box.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+    box.querySelectorAll('.cmd').forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+  }));
+  document.querySelectorAll('.copy').forEach(btn => btn.addEventListener('click', async () => {
+    const text = [...btn.previousElementSibling.childNodes]
+      .filter(n => !(n.classList && n.classList.contains('d'))).map(n => n.textContent).join('').trim();
+    try { await navigator.clipboard.writeText(text); btn.textContent = 'copied'; btn.classList.add('ok'); }
+    catch (_) { btn.textContent = 'select'; }
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('ok'); }, 1600);
+  }));
+
+  // ---- reveal on scroll ----
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { threshold: .12 }) : null;
+  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+  // ---- typed terminal demo ----
+  const screen = document.getElementById('demo');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const P = '<span class="p">❯</span> ';
+  // [typed command, output lines (HTML), pause after]
+  const script = [
+    ['ai find files over 1GB in my home folder', [
+      '',
+      '  <span class="c">❯ fd -t f -S +1G . ~</span>',
+      '  <span class="dim">[a]ccept  [e]xecute  [i]gnore</span>'], 1400],
+    ['z shop', [], 500],
+    ['ls', ['<span class="b">src/</span>   <span class="b">tests/</span>   <span class="y">package.json</span>   <span class="y">README.md</span>'], 900],
+    ["jq '.version' package.json", ['<span class="p">"2.5.0"</span>'], 900],
+    ['explain git rebase -i HEAD~3', [
+      '',
+      '  <span class="m">git rebase -i HEAD~3</span> opens an editor listing your',
+      '  last <span class="o">3</span> commits so you can <span class="pk">pick</span>, <span class="pk">squash</span>, <span class="pk">reword</span>',
+      '  or <span class="pk">drop</span> each one before they are replayed.'], 2600],
+  ];
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const line = html => { const d = document.createElement('span'); d.className = 'ln'; d.innerHTML = html; screen.appendChild(d); return d; };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const colorCmd = s => { const i = s.indexOf(' '); return i < 0 ? `<span class="m">${esc(s)}</span>` : `<span class="m">${esc(s.slice(0, i))}</span>${esc(s.slice(i))}`; };
+
+  async function run() {
+    screen.textContent = '';
+    if (reduce) {
+      script.forEach(([cmd, out]) => { line(P + colorCmd(cmd)); out.forEach(line); });
+      line(P + '<span class="cursor"></span>');
+      return;
+    }
+    while (true) {
+      screen.textContent = '';
+      for (const [cmd, out, pause] of script) {
+        const l = line(P);
+        for (let i = 1; i <= cmd.length; i++) {
+          l.innerHTML = P + colorCmd(cmd.slice(0, i)) + '<span class="cursor"></span>';
+          await sleep(28 + Math.random() * 45);
+        }
+        l.innerHTML = P + colorCmd(cmd);
+        await sleep(350);
+        for (const o of out) { line(o); await sleep(60); }
+        await sleep(pause);
+        if (screen.children.length > 13) { screen.textContent = ''; }
+      }
+      line(P + '<span class="cursor"></span>');
+      await sleep(3000);
+    }
+  }
+  run();
+})();
+</script>
+</body>
+</html>
