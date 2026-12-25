@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# ina-cli pre-commit hook — runs the test suite + coverage gate so no function,
+# alias, or tool ships untested or undocumented.
+#
+# Enable once per clone:   git config core.hooksPath .githooks
+# Skip for one commit:     git commit --no-verify
+set -e
+
+repo_root="$(git rev-parse --show-toplevel)"
+if [ -x "$repo_root/tests/run.sh" ]; then
+    echo "› running ina-cli test suite (pre-commit)…"
+    "$repo_root/tests/run.sh"
+fi

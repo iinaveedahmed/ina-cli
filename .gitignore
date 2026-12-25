@@ -1,0 +1,25 @@
+# Backup artifacts
+*.bak
+*~
+*.save
+
+# Editors
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local tool state (never publish)
+.serena/
+.claude/
+.env
+.codegraph/
+.remember/
+*.log
+
+# Personal fonts / settings must not be committed: they live in ~/.config/ina-cli/
+fonts/
+
+# Local maintainer notes for AI assistants (kept out of the public repo)
+CLAUDE.md
+docs/AI-INSTRUCTIONS.md

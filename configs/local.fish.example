@@ -1,0 +1,33 @@
+# ==============================================================================
+# ~/.config/ina-cli/local.fish: YOUR personal fish settings
+# ==============================================================================
+# ina-cli creates this file once and never overwrites or deletes it. It is
+# loaded early (by conf.d/00-ina-cli.fish), before the ina-cli aliases.
+# To override an ina-cli alias or function, use a late file instead, e.g.
+# ~/.config/fish/conf.d/zz-mine.fish.
+
+# --- Project shortcuts -------------------------------------------------------
+# alias work="cd ~/Projects/work"
+# alias api="cd ~/Projects/work/api"
+
+# --- SSH keys loaded at login (needs the "SSH agent" installer component) ------
+# File names under ~/.ssh. Unset = every private key that has a matching .pub.
+# set -gx INA_SSH_KEYS id_ed25519 id_ed25519_github
+
+# --- Default city for `weather` (else wttr.in guesses from your IP) ----------
+# set -gx INA_WEATHER_CITY Sydney
+
+# --- Extra PATH entries --------------------------------------------------------
+# fish_add_path ~/bin
+
+# --- AI backends (pick at least one for ai / explain) ----------------------------
+# Set several: ai-bench times them all and uses the fastest, falling back to
+# the next one if it fails. Optional: your own candidate list (provider:model).
+# set -g __ai_candidates gemini-api:gemini-2.5-flash openai-api:gpt-4o-mini anthropic-api:claude-haiku-5-5
+# Better as universal variables, set once in a shell and kept out of files:
+#   set -Ux ANTHROPIC_API_KEY …
+#   set -Ux GEMINI_API_KEY …
+#   set -Ux OPENAI_API_KEY …
+
+# --- Greeting ---------------------------------------------------------------------
+# function fish_greeting; end      # silence the welcome message

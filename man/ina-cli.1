@@ -1,0 +1,2176 @@
+.TH INA-CLI 1 "2026-12-25" "Version 1.0.0" "ina-cli Reference"
+.
+.SH NAME
+ina-cli \- Comprehensive Fish shell and Kitty terminal configuration reference
+.
+.SH SYNOPSIS
+.B ina-cli
+documentation for custom Fish functions, aliases, and Kitty keybindings
+.PP
+Access this help with:
+.RS 4
+.B man ina-cli
+.br
+.B F1
+(in Kitty terminal)
+.RE
+.
+.SH DESCRIPTION
+.B ina-cli
+provides a complete development environment configuration for Fish shell and
+Kitty terminal, including custom functions, aliases, keybindings, and
+integrations for Git, Docker, AWS, Terraform, and more.
+.PP
+.B Configuration Locations:
+.RS 4
+.I ~/.config/fish/
+(conf.d, functions, completions)
+.br
+.I ~/.config/kitty/
+and
+.I ~/.config/starship.toml
+(optional components)
+.br
+.I ~/.config/ina-cli/
+(your local.fish, install state, backups)
+.br
+.B $INA_CLI_DIR
+\- the repository (default
+.IR ~/.local/share/ina-cli )
+.RE
+.
+.SH INSTALLATION
+.SS Quick start
+One line (clones into
+.I ~/.local/share/ina-cli
+and starts the interactive installer):
+.RS 4
+.nf
+curl \-fsSL https://raw.githubusercontent.com/iinaveedahmed/ina-cli/master/install.sh | bash
+.fi
+.RE
+.PP
+Or from a clone:
+.RS 4
+.nf
+git clone https://github.com/iinaveedahmed/ina-cli
+cd ina-cli && ./install.sh
+.fi
+.RE
+.PP
+Supported: Arch-based Linux (pacman), Debian/Ubuntu (apt) and macOS (Homebrew).
+ina-cli needs fish 4 or newer. Re-running the installer is safe: it only
+backs up files that ina-cli did not install itself.
+.
+.SS What the installer does
+.TP
+.B 1. Components
+A checklist (\(ua\(da move, space toggle,
+.B a
+all, enter confirm).
+.B Fish shell
+and
+.B AI helpers
+are on by default;
+.BR "SSH agent" ", " "Starship prompt" ", " "Kitty terminal"
+and
+.B Podman limits
+are optional. The SSH agent component takes over agent startup at login (it
+reuses an agent that is already running, see
+.BR "SSH Management" ).
+.TP
+.B 2. CLI tools
+Shows every tool ina-cli can use, grouped (core, modern, extras, components),
+with \[u2713] installed and \[u2717] missing, then offers a checklist of the missing
+ones to install with your package manager. The common ones are ticked:
+.BR fish ", " git ", " curl ", " jq ", " eza ", " rg ", " fd ", " bat ", " sd ", "
+.BR fzf ", " zoxide ", " delta ", " glow .
+On Debian/Ubuntu it can add fish's official release\-4 repository and links
+.BR fdfind / batcat
+to
+.BR fd / bat
+in
+.IR ~/.local/bin .
+Every tool is optional: a feature whose tool is missing simply stays off.
+.TP
+.B 3. Fonts
+A checklist of popular Nerd Fonts to download (all free): JetBrainsMono
+(ina-cli's default), FiraCode, CaskaydiaCove (Cascadia Code), Hack, MesloLGS,
+SauceCodePro (Source Code Pro), Iosevka and UbuntuMono. Installed ones are
+ticked and fixed. With kitty selected, picking a font other than JetBrainsMono
+offers to set it as kitty's
+.B font_family
+in
+.IR ~/.config/kitty/local.conf .
+Fonts go to
+.I ~/.local/share/fonts
+(Linux) or via Homebrew casks (macOS).
+.TP
+.B 4. Install configs
+Copies the chosen files into
+.IR ~/.config .
+The first time it replaces one of your files it keeps the original in
+.I ~/.config/ina-cli/backups/original/
+(a symlink is kept as a symlink, never written through). Files from a
+component you untick on a later run are removed and your originals put back.
+It also creates
+.I ~/.config/ina-cli/local.fish
+once (see
+.BR "Personal settings" ).
+With podman selected it asks for a memory cap and optional CPU pinning.
+.TP
+.B 5. Done
+Offers to make fish your login shell
+.RB ( chsh ;
+asks for your password), then prints next steps.
+.
+.SS Installer options
+.TP
+.B \-\-yes, \-y
+No questions; use the defaults (fish + AI, recommended tools; the font only
+with kitty). On Debian/Ubuntu with fish 3.x it adds fish's official apt
+source without asking, since ina-cli needs fish 4. Does not change your login
+shell unless
+.B \-\-default\-shell
+is also given.
+.TP
+.B \-\-all
+Select every component.
+.TP
+.BI \-\-components " list"
+Comma-separated extras on top of fish:
+.BR ai ", " ssh ", " starship ", " kitty ", " podman .
+.TP
+.B \-\-no\-tools
+Don't install CLI tools (still lists what's missing).
+.TP
+.B \-\-no\-fonts
+Skip the font step.
+.TP
+.B \-\-default\-shell
+Make fish the login shell without asking.
+.TP
+.B \-\-configs\-only
+Redeploy config files only, no tools or font.
+.TP
+.B \-\-check / \-\-check\-tools
+Compare deployed files with the repo / list missing tools.
+.TP
+.B \-\-uninstall
+Remove what was installed and restore your backup.
+.TP
+.B \-\-test
+Run the test suite.
+.PP
+Environment:
+.B INA_PODMAN_MEMORY
+and
+.B INA_PODMAN_CPUS
+set the podman limits without prompting;
+.B NO_COLOR=1
+gives plain output;
+.B INA_CLI_DIR
+picks where the curl installer clones the repo.
+.PP
+Examples:
+.RS 4
+.nf
+install.sh \-\-yes \-\-all                   # everything, no questions
+install.sh \-\-yes \-\-components ai,starship
+INA_PODMAN_MEMORY=8G install.sh \-\-yes \-\-components podman
+.fi
+.RE
+.
+.SS After installing
+.TP
+.B exec fish
+Start a fresh shell with everything loaded.
+.TP
+.B set \-Ux ANTHROPIC_API_KEY ...
+Enable
+.B ai
+and
+.B explain
+(or
+.BR GEMINI_API_KEY " / " OPENAI_API_KEY ;
+see
+.BR ai\-backend ).
+.TP
+.B ina-cli update
+Pull the latest version and redeploy.
+.TP
+.B ina-cli doctor
+Check for drift between the repo and
+.IR ~/.config .
+.TP
+.B ina-cli uninstall
+Remove ina-cli and restore the files it replaced.
+.LP
+Files the installer writes under
+.IR ~/.config/ina-cli/ :
+.B env.fish
+(repo location),
+.B install.state
+(chosen components),
+.B manifest
+(every deployed file),
+.B backups/original/
+(originals it replaced; uninstall moves them back) and
+.BR local.fish .
+Deployed copies under
+.I ~/.config/fish
+are overwritten on update; don't edit them, use
+.B local.fish
+instead.
+.
+.SS Personal settings
+.TP
+.I ~/.config/ina-cli/local.fish
+Your own fish settings. Created once from an example, and never overwritten
+by updates or removed by uninstall. Edit it, then run
+.B exec fish
+to apply. Loaded early, right after
+.IR 00\-environment.fish ,
+so variables it sets are seen by the rest of ina-cli.
+.TP
+.I ~/.config/fish/conf.d/zz\-mine.fish
+Use a late file like this to override an ina-cli alias or function, since
+.B local.fish
+loads before them.
+.TP
+.I ~/.config/kitty/local.conf
+Kitty overrides (font, size, keys), included at the end of kitty.conf.
+.PP
+Variables you can set in
+.BR local.fish :
+.TP
+.B INA_SSH_KEYS
+Key file names under
+.I ~/.ssh
+to load into the agent at login (with the SSH agent component). Unset: every
+private key with a matching
+.IR .pub .
+.TP
+.B INA_DOCKERED_DIR
+Folder of compose projects used by
+.B ds
+(default
+.IR ~/dockered ).
+.TP
+.B INA_WEATHER_CITY
+Default city for
+.B weather
+(else wttr.in guesses from your IP address).
+.TP
+.B INA_CLI_DIR
+Repo location (normally set by the installer in
+.IR env.fish ).
+.PP
+Example
+.IR local.fish :
+.RS 4
+.nf
+# project shortcuts
+alias work="cd ~/Projects/work"
+alias api="cd ~/Projects/work/api"
+
+# SSH keys loaded at login
+set \-gx INA_SSH_KEYS id_ed25519 id_ed25519_github
+
+# extra PATH entries
+fish_add_path ~/bin
+
+# compose projects for ds
+set \-gx INA_DOCKERED_DIR ~/Projects/dockered
+
+# no welcome message
+function fish_greeting; end
+.fi
+.RE
+.PP
+Keep API keys out of the file: set them once with
+.B set \-Ux
+(universal variables, stored by fish).
+.
+.SH FISH SHELL ALIASES
+.PP
+Quick shortcuts for common commands, organized by category.
+.
+.SS Configuration Management
+.TP
+.B fishconf
+Open Fish configuration in VS Code
+.TP
+.B kittyconf
+Open Kitty configuration in VS Code
+.TP
+.B starshipconf
+Open Starship prompt configuration in VS Code
+.TP
+.B reload
+Reload Fish shell configuration
+.
+.SS Git Operations
+.TP
+.B g
+Git shorthand
+.TP
+.B gs
+Display git status
+.TP
+.B gc <message>
+Quick git commit with message
+.TP
+.B gup
+Pull with rebase and autostash
+.TP
+.B gl
+Show last 20 commits in graph format
+.
+.SS Docker Management
+.TP
+.B docker
+Uses the real docker when installed; otherwise aliased to podman
+.TP
+.B docker-compose
+Uses the real docker-compose when installed; otherwise aliased to podman-compose
+.TP
+.B dcrebuild
+Rebuild Docker Compose stack (docker-compose down + up -d --build)
+.TP
+.B dclean
+Remove unused Docker images/containers
+.TP
+.B dcleanall
+Remove all unused Docker resources
+.TP
+.B dnuke
+Nuclear Docker cleanup (includes volumes)
+.
+.SS AWS Operations
+.TP
+.B awswho
+Display current AWS identity and account
+.
+.SS Terraform
+.TP
+.B tf
+Terraform / Terra-Prism interactive shorthand (uses terraprism when installed, falls back to terraform)
+.TP
+.B tfplan
+Run Terraform plan without lock (interactive TUI with terraprism)
+.
+.SS Node.js/NPM
+.TP
+.B npd
+Install package as dev dependency
+.TP
+.B npg
+Install package globally
+.TP
+.B npr
+Run npm script
+.
+.SS PHP/Laravel
+.TP
+.B phpunit
+Run PHPUnit tests
+.TP
+.B art, artisan
+Run Laravel Artisan commands
+.
+.SS Project Navigation
+.TP
+.B projects
+Navigate to ~/Projects
+.PP
+Add your own project shortcuts to
+.IR ~/.config/ina-cli/local.fish .
+.
+.SS SSH Management
+With the
+.B SSH agent
+installer component, every interactive shell makes sure an agent is available
+and has your keys
+.RB ( INA_SSH_KEYS ,
+else every
+.I ~/.ssh
+key with a matching
+.IR .pub ).
+An agent that is already reachable (macOS Keychain, gnome-keyring, systemd's
+ssh-agent.socket,
+.B ssh \-A
+forwarding) is reused and only gets keys when it has none; otherwise ina-cli
+starts its own and remembers it in
+.IR ~/.ssh/agent.env .
+Scripts
+.RB ( "fish \-c" )
+are never touched. The aliases below work either way.
+.TP
+.B ssh-add-all
+Add the SSH keys ina-cli manages (see \fBstart_agent\fR)
+.TP
+.B ssh-list
+List loaded SSH keys
+.TP
+.B ssh-clear
+Clear all SSH keys from agent
+.TP
+.B ssh-restart
+Restart SSH agent and reload keys
+.
+.SS System Utilities
+.TP
+.B ls
+Modern ls replacement using eza with icons and bold permissions
+.TP
+.B ll
+Long listing format with eza (icons, git status, headers)
+.TP
+.B la
+Long listing with all files including hidden (eza)
+.TP
+.B lt
+Tree view with icons (depth: 2 levels)
+.TP
+.B clip
+Copy input to clipboard
+.TP
+.B zed
+Open the Zed editor where the package names it \fIzeditor\fR (Arch/CachyOS)
+.TP
+.B bpaste
+Paste from clipboard
+.TP
+.B localip
+Show local IP address
+.TP
+.B ports
+List all listening ports
+.TP
+.B meminfo
+Show memory usage
+.TP
+.B cpuinfo
+Display CPU information
+.TP
+.B diskspace
+Show disk usage
+.TP
+.B weather \fR[\fIcity\fR]
+Display weather via wttr.in for a city (e.g.
+.BR "weather sydney" ),
+else
+.B INA_WEATHER_CITY
+(set it in
+.IR local.fish ),
+else the location wttr.in guesses from your IP address.
+.TP
+.B speedtest
+Run internet speed test
+.TP
+.B sysinfo
+Show CPU, memory, and disk info
+.
+.SS Modern CLI Tools
+.PP
+Legacy commands are shadowed with modern Rust replacements when the tool is
+installed (guarded by
+.IR "command -v" ).
+These are
+.B not
+flag-compatible drop-ins \(em the new tools use different argument syntax, so
+old flags and pasted commands may behave differently. Aliases apply to
+interactive Fish only, never to scripts; use
+.IR "command <name>"
+(e.g.\&
+.IR "command grep" )
+to reach the original tool.
+.TP
+.B grep
+Aliased to \fIrg\fR (ripgrep)
+.TP
+.B find
+Aliased to \fIfd\fR
+.TP
+.B sed
+Aliased to \fIsd\fR
+.TP
+.B cat
+Aliased to \fIbat --paging=never\fR (syntax highlighting; acts like cat when piped)
+.TP
+.B du
+Aliased to \fIdust\fR
+.TP
+.B ps
+Aliased to \fIprocs\fR
+.TP
+.B top \fR/\fB htop
+Aliased to \fIbtm\fR (bottom)
+.PP
+On interactive shell start, a one-line warning (shown again only when the list changes) lists any of these tools (plus
+.IR jq ", " delta ", " hyperfine ", " tokei )
+that are not installed; the corresponding alias is skipped so the legacy
+.SH FISH SHELL FUNCTIONS
+.PP
+Custom functions for enhanced productivity and automation.
+.
+.SS AI & Assistant Functions
+.
+.TP
+.B Privacy
+Nothing is sent anywhere until you set an API key
+.RB ( ANTHROPIC_API_KEY ", " GEMINI_API_KEY " or " OPENAI_API_KEY )
+or have a supported AI CLI logged in. After that, text goes to that provider
+only when you ask:
+.B ai
+and
+.B explain
+send what you typed plus piped input;
+.BR ai " with no arguments and " Ctrl+G
+send the last failed command line;
+.B Ctrl+Insert
+sends your prompt buffer;
+.B gcom \-\-ai
+sends the staged diff (capped). Every request also carries your OS name,
+terminal and the list of installed CLI tools, so commands fit your system.
+No telemetry.
+.TP
+.B Typo suggestions
+An unknown command can get a
+.B did you mean
+suggestion from the AI. This sends the mistyped command line, arguments
+included, so it is
+.BR off " by default. Turn it on with " "set \-U AI_CNF_ENABLE 1" ,
+off again with
+.BR "set \-e \-U AI_CNF_ENABLE" .
+It runs only in interactive shells, only once a backend has been chosen, and
+gives up after 3 seconds.
+.
+.TP
+.B ai
+<request or mistyped command...>
+.RS
+Turn plain English, or a mistyped command, into exactly \fBone\fR shell command (no explanation). The command is previewed, then a single keypress decides what happens:
+.RS 4
+\fBa\fR or \fBEnter\fR \- accept: put the command on your next prompt with the cursor at the end, ready to edit or run with \fBEnter\fR. Nothing runs until you press it.
+.br
+\fBe\fR \- execute: run the command now (also added to history); \fBai\fR returns its exit status.
+.br
+\fBi\fR, \fBEsc\fR or \fBCtrl+C\fR \- ignore: do nothing.
+.RE
+.PP
+Commands that look destructive (\fBrm -rf\fR, \fBsudo\fR, \fBdd\fR, \fBgit push --force\fR, \fBgit reset --hard\fR, \&...) get a red warning in the preview. With no arguments, \fBai\fR fixes the last command that failed. Piped input is passed to the model as context (capped at 100,000 characters). When stdout is not a terminal (or the shell is not interactive), the command is printed instead, so \fBai ... | wl-copy\fR works.
+.PP
+.B Examples:
+.RS 4
+ai find files over 1GB in my home
+.br
+ai gti stauts
+.br
+cat build.log | ai fix this error
+.RE
+.PP
+.B See also:
+.RS 4
+\fBexplain\fR for answers and explanations; \fBCtrl+Insert\fR and \fBCtrl+G\fR (FISH KEYBINDINGS) for the same suggestions straight into the prompt buffer.
+.RE
+.RE
+.
+.TP
+.B explain
+[--raw] <command or question...>
+.RS
+Explain a shell command (what each part and flag does), or answer any question, using the fastest AI backend. Renders markdown with \fBglow\fR (or \fBbat\fR) in interactive terminals, plain text when piped. Piped input is included as context (capped at 100,000 characters).
+.PP
+.B Options:
+.RS 4
+.B --raw
+Output unformatted markdown without glow/bat rendering.
+.RE
+.PP
+.B Examples:
+.RS 4
+explain tar -czf archive.tar.gz folder/
+.br
+explain what is the difference between a hard and a soft link?
+.br
+cat server.log | explain what error occurred here?
+.RE
+.RE
+.
+.TP
+.B ai-bench
+[--no-cli] [--api-only] [--with-cli] [--all] [--quiet]
+.RS
+Benchmark candidate AI providers in parallel and update the ranked priority fallback list in the cache.
+.PP
+.B Candidates
+(override
+.B __ai_candidates
+in
+.IR ~/.config/ina-cli/local.fish ):
+.RS 4
+.nf
+gemini\-api      gemini\-2.5\-flash\-lite, gemini\-2.5\-flash   ($GEMINI_API_KEY)
+openai\-api      gpt\-4o\-mini                              ($OPENAI_API_KEY)
+anthropic\-api   claude\-haiku\-5\-5, claude\-sonnet\-5\-5      ($ANTHROPIC_API_KEY, API credit)
+.fi
+.RE
+Providers whose key is missing are skipped. The CLI backends (claude, agy,
+copilot) take 5\-15 s per answer against ~1 s for the APIs, so they are
+left out; add them to your own
+.B __ai_candidates
+list (e.g.
+.BR claude:haiku ", " copilot:auto )
+to benchmark them again.
+.PP
+.B Options:
+.RS 4
+.B --no-cli, --api-only
+Skip heavy CLI tools and only benchmark direct REST APIs (gemini-api, openai-api, anthropic-api).
+.br
+.B --with-cli, --all
+Include CLI tools even if AI_DISABLE_CLI is active.
+.br
+.B --quiet
+Suppress console table output (used by automated monthly refresh).
+.RE
+.RE
+.
+.TP
+.B ai-backend
+[COMMAND]
+.RS
+Inspect and manage the active AI backend and priority fallback chain.
+.PP
+.B Commands:
+.RS 4
+.B (no args)
+Show active backend, latency, selection timestamp, and ranked priority fallback chain.
+.br
+.B priority
+Display the active priority fallback chain with ranks and latencies.
+.br
+.B set <provider> <model>
+Manually pin a specific provider and model at the top of the priority chain.
+.br
+.B list [--no-cli]
+List configured candidate models and their availability status.
+.br
+.B disable-cli
+Disable CLI tools (persistent via AI_DISABLE_CLI=1), restricting usage to fast direct REST APIs.
+.br
+.B enable-cli
+Re-enable CLI tools in benchmarks and fallback chain.
+.br
+.B reset
+Clear cached priority list and execute a fresh benchmark.
+.RE
+.RE
+.
+.SS Git Functions
+.
+.TP
+.B gcom
+<type> [message...] | \-\-ai [type]
+.RS
+Git commit with conventional commits format
+.PP
+.B Example:
+.RS 4
+gcom feat "add new feature"
+.RE
+.PP
+.B AI mode:
+.RS 4
+.B gcom \-\-ai
+drafts the message from the staged diff using the fastest AI backend (same
+fallback chain as
+.BR ai ),
+shows it, then asks: y commit, e edit in $EDITOR first, r regenerate, N cancel.
+.B gcom \-\-ai fix
+forces the type. Diffs over 12,000 characters are truncated before sending.
+.RE
+.PP
+.B Result:
+.RS 4
+Creates commit: "feat: add new feature"
+.RE
+.PP
+.B Supported types:
+.RS 4
+feat, fix, docs, style, refactor, perf, test, chore
+.RE
+.RE
+.
+.TP
+.B gcnb
+<branch-name>
+.RS
+Create new git branch and push to origin
+.PP
+.B Example:
+.RS 4
+gcnb feature/awesome
+.RE
+.PP
+.B Actions:
+.RS 4
+Creates branch locally
+.br
+Pushes to origin
+.br
+Sets upstream tracking
+.RE
+.RE
+.
+.TP
+.B gacp
+<commit-message>
+.RS
+Quick add, commit, and push
+.PP
+.B Example:
+.RS 4
+gacp "quick fix"
+.RE
+.PP
+.B Actions:
+.RS 4
+Stages all changes
+.br
+Commits with message
+.br
+Pushes to origin
+.RE
+.RE
+.
+.TP
+.B gdiff
+[git-diff-args...]
+.RS
+Interactive git diff browser. Lists changed files in fzf with a live diff
+preview (rendered by delta when installed). Arguments are passed straight to
+.BR "git diff" .
+Requires fzf. Run
+.B gdiff \-\-help
+for the shortcut list.
+.PP
+.B Examples:
+.RS 4
+.nf
+gdiff                  # unstaged changes
+gdiff \-\-staged         # staged changes
+gdiff main             # working tree vs main
+gdiff main...feature   # what feature adds since branching
+.fi
+.RE
+.PP
+.B Shortcuts:
+.RS 4
+.nf
+Up/Down, Ctrl\-J/K      move between files
+Tab / Shift\-Tab        select/deselect file (multi\-select)
+Ctrl\-A                 toggle select all
+Enter                  open selected file(s) in $EDITOR
+Ctrl\-S                 stage selected file(s) (git add)
+Alt\-S                  unstage selected file(s) (git restore \-\-staged)
+Alt\-D                  full diff of selected file(s) in a pager
+Ctrl\-/                 cycle preview: right / bottom / hidden
+Shift\-Up/Down          scroll preview by line
+Ctrl\-F / Ctrl\-B        scroll preview by page
+Ctrl\-R                 reload file list
+Esc / Ctrl\-C           quit
+.fi
+.RE
+.RE
+.
+.TP
+.B glo
+[git-log-args...] [\-\- paths...]
+.RS
+Interactive git log browser. Lists commits in fzf with a live preview of each
+commit (rendered by delta when installed). Arguments are passed straight to
+.BR "git log" ;
+paths after
+.B \-\-
+also limit the preview. Enter prints the selected hash(es), so it composes
+with other commands. Requires fzf. Run
+.B glo \-\-help
+for the shortcut list.
+.PP
+.B Examples:
+.RS 4
+.nf
+glo                      # commits on the current branch
+glo \-\-all                # commits on every branch
+glo main..feature        # commits on feature not yet in main
+glo \-\- configs/          # commits touching a path
+git cherry\-pick (glo)    # pick commits interactively
+.fi
+.RE
+.PP
+.B Shortcuts:
+.RS 4
+.nf
+Up/Down, Ctrl\-J/K      move between commits
+Tab / Shift\-Tab        select/deselect commit (multi\-select)
+Enter                  print selected hash(es) and quit
+Ctrl\-O                 open full commit(s) in a pager
+Ctrl\-Y                 copy selected hash(es) to the clipboard
+Alt\-S                  preview: files changed (stat)
+Alt\-P                  preview: full patch (default)
+Ctrl\-/                 cycle preview: right / bottom / hidden
+Shift\-Up/Down          scroll preview by line
+Ctrl\-F / Ctrl\-B        scroll preview by page
+Esc / Ctrl\-C           quit
+.fi
+.RE
+.RE
+.
+.TP
+.B gdrop
+[\-n|\-\-dry\-run] [file|path|'wildcard'...]
+.RS
+Drop uncommitted changes. Staged and unstaged edits are reverted to HEAD and
+untracked files are deleted (ignored files are kept). Lists the affected files
+with a warning, then asks what to do:
+.RS 4
+.nf
+s   stash the changes instead (restore with: git stash pop \-\-index)
+y   drop them permanently (cannot be undone)
+N   abort (the default)
+.fi
+.RE
+.PP
+With no arguments, drops ALL changes in the repository, even when run from a
+subfolder. Otherwise only files matching the given files, directories and
+wildcards (any mix) are dropped. Quote wildcards so git matches them, including
+deleted files and files in subfolders.
+.PP
+.B Examples:
+.RS 4
+.nf
+gdrop                     # everything in the repo
+gdrop README.md           # one file
+gdrop src/                # everything under src/
+gdrop '*.log'             # every .log file, in any folder
+gdrop src/ '*.md' a.txt   # mix of paths, wildcards and files
+gdrop \-n src/             # preview only, drop nothing
+.fi
+.RE
+.RE
+.
+.TP
+.B gbr
+.RS
+Interactive branch switcher. Lists local branches (most recent first), then
+remote branches with no local copy, in fzf with a history preview. Requires fzf.
+Run
+.B gbr \-\-help
+for the shortcut list.
+.PP
+.B Shortcuts:
+.RS 4
+.nf
+Enter                  switch (a remote branch gets a local tracking branch)
+Ctrl\-N                 create a branch named after the typed query, switch to it
+Alt\-D                  delete the local branch, only if fully merged (git branch \-d)
+Ctrl\-/                 cycle preview: right / bottom / hidden
+Shift\-Up/Down          scroll preview by line
+Ctrl\-F / Ctrl\-B        scroll preview by page
+Esc / Ctrl\-C           quit
+.fi
+.RE
+.RE
+.
+.SS AWS Functions
+.
+.TP
+.B awsp
+[profile-name]
+.RS
+AWS profile switcher
+.PP
+.B Usage:
+.RS 4
+.B awsp
+\- shows current profile and lists available
+.br
+.B awsp production
+\- switches to production profile
+.RE
+.PP
+Sets AWS_PROFILE environment variable globally
+.RE
+.
+.SS File/Directory Functions
+.
+.TP
+.B ff
+<filename-pattern>
+.RS
+Find files by name (case-insensitive)
+.PP
+.B Example:
+.RS 4
+ff "*.js"
+.RE
+.PP
+Searches current directory and subdirectories
+.RE
+.
+.TP
+.B fdir
+<dirname-pattern>
+.RS
+Find directories by name (case-insensitive)
+.PP
+.B Example:
+.RS 4
+fdir "node_modules"
+.RE
+.PP
+Searches current directory and subdirectories
+.RE
+.
+.TP
+.B mkcd
+<directory-path>
+.RS
+Create directory and change into it
+.PP
+.B Example:
+.RS 4
+mkcd ~/Projects/new-project/src
+.RE
+.PP
+Creates all parent directories automatically
+.RE
+.
+.TP
+.B extract
+<archive-file>
+.RS
+Extract any supported archive format
+.PP
+.B Supported formats:
+.RS 4
+\&.tar.gz, \&.tar.bz2, \&.zip, \&.rar, \&.7z, \&.tar, \&.tgz, \&.tbz2, \&.bz2, \&.gz, \&.Z
+.RE
+.PP
+Automatically detects format and extracts
+.RE
+.
+.TP
+.B Auto-open Markdown/Text in Glow
+.RS
+Automatically opens .md and .txt files in glow when typed directly
+.PP
+.B Usage:
+.RS 4
+Simply type the filename:
+.br
+.B README.md
+.br
+.B notes.txt
+.RE
+.PP
+.B Behavior:
+.RS 4
+If you type a .md or .txt filename that exists, it opens in glow
+.br
+If glow is not installed, shows normal "command not found" error
+.br
+Works for relative and absolute paths
+.RE
+.PP
+.B Note:
+.RS 4
+This is implemented via the Fish command_not_found event handler
+.RE
+.RE
+.
+.SS Docker Functions
+.
+.TP
+.B ds
+<service...> [\-s]
+.RS
+Start or stop compose services kept in \fB$INA_DOCKERED_DIR\fR (default ~/dockered; one sub-directory per service)
+.PP
+.B Usage:
+.RS 4
+.B ds mysql
+\- start mysql
+.br
+.B ds mysql redis
+\- start mysql and redis
+.br
+.B ds mysql \-s
+\- stop mysql
+.br
+.B ds mysql redis \-s
+\- stop mysql and redis
+.br
+.B ds \-s
+\- stop all services
+.br
+.B ds ps
+\- list available services
+.RE
+.PP
+.B Tab completion:
+.RS 4
+Service names and flags are auto-completed
+.RE
+.PP
+.B Adding services:
+.RS 4
+Create a new directory in \fB$INA_DOCKERED_DIR\fR (default ~/dockered/) with start.sh and stop.sh scripts. The function discovers services automatically.
+.RE
+.RE
+.
+.TP
+.B drmall
+.RS
+Remove all Docker containers (running and stopped)
+.PP
+Safe: Shows message if no containers exist
+.RE
+.
+.TP
+.B dstopall
+.RS
+Stop all running Docker containers
+.PP
+Safe: Shows message if no containers running
+.RE
+.
+.TP
+.B podmon \fR[\fB\-\-once\fR] [\fB\-a\fR|\fB\-\-all\fR] [\fB\-r\fR|\fB\-\-resources\fR]
+.RS
+Live terminal dashboard for Podman containers, drawn on the alternate screen.
+The Overview panel graphs combined CPU and memory across running containers
+as sparklines. The Containers table shows each container's current CPU and
+memory with a small history graph, and its PIDs. The panel below graphs the
+selected container's CPU and memory, with its image, status and memory limit.
+On terminals 130 columns or wider, the right-hand column follows the selected
+container's log, wrapped to fit, with error lines in red and warnings in
+yellow. CPU is the current usage between samples, not podman's lifetime
+average. Memory graphs are scaled to their recent range, so a steady line sits
+mid-height.
+.PP
+Compose projects (containers labelled
+.BR com.docker.compose.project ,
+as set by podman-compose and docker compose) are grouped under a project row
+showing services up/total and the project's combined CPU, memory and PIDs, with
+its services listed beneath. Selecting the project row shows the project's
+directory and combined graphs, and the log column merges every service's log
+by timestamp, each line prefixed with a coloured service name. On a project
+row,
+.B Enter
+folds or unfolds its services,
+.B s
+and
+.B r
+act on every service, and
+.B l
+opens the merged logs;
+.B d
+is refused (use podman-compose down). Standalone containers are listed after
+the projects.
+.PP
+The refresh rate adapts: every 0.5 seconds for 15 seconds after a keypress,
+every second while containers use 5% CPU or more, otherwise every 3 seconds.
+The title bar shows the current rate and the data source. Up to 120 samples
+are kept.
+.PP
+Data comes from the podman API socket
+.RI ( $XDG_RUNTIME_DIR/podman/podman.sock ,
+enable it with
+.BR "systemctl \-\-user enable \-\-now podman.socket" )
+through curl and jq, which avoids starting a podman process per call; the
+title shows
+.BR API .
+Without the socket, curl or jq it falls back to the podman CLI and shows
+.BR CLI .
+Container stats are read on each refresh tick, but the container list is only
+re-read when
+.B podman events
+reports a lifecycle change (create, start, stop, die, restart, remove, pause),
+after an action, or every 30 seconds. The log column is a
+.B podman logs \-f
+follower for the current selection, so new lines appear as they are written.
+Navigation and folding redraw from cached data, and identical frames are not
+redrawn. Background followers are stopped on exit, and also exit on their own
+if podmon is killed. Only running
+containers are listed unless
+.B \-a
+is given.
+.PP
+Keys:
+.B Enter
+open a shell in the selected container (bash if present, else sh; exit to
+return),
+.B j/k
+or arrow keys move the selection,
+.B s
+start or stop,
+.B r
+restart,
+.B d
+remove a stopped container (asks first; a running one is refused, stop it
+first),
+.B l
+show the last 300 log lines in less,
+.B a
+toggle running/all containers,
+.B Tab
+open the resources screen,
+.B q
+quit.
+.PP
+.B Resources screen.
+.B Tab
+(or
+.BR 2 ,
+.BR 3 ,
+.BR 4 )
+switches to tabs for
+.BR Images ,
+.B Volumes
+and
+.BR Networks ;
+.B Tab
+and the left/right arrows cycle through them and back to containers
+.RB ( 1 ,
+.B c
+or
+.B Esc
+also return).
+\fB\-r\fR/\fB\-\-resources\fR starts there. Each row shows its size (volume
+sizes from
+.BR "podman system df \-v" ),
+created date (images) or driver and subnet (volumes, networks), and which
+containers use it: running, stopped, unused, or dangling for untagged images.
+The panel below names those containers. Nothing in use is ever removed: the
+usage is re-checked at the moment of the action, and
+.B d
+is refused for anything a running container uses (stop it first) and for
+anything a stopped container still uses (remove that container first), as well
+as for the default
+.B podman
+network. Removal is never forced. Keys:
+.B Enter
+inspect in less,
+.B d
+remove (asks first; a tagged image is untagged by name so its other tags
+stay),
+.B p
+prune what no container uses: dangling images, unused volumes (their data is
+deleted) or unused networks, asking first with the count,
+.B u
+pull the selected image again (update),
+.B r
+refresh,
+.B q
+quit podmon.
+.PP
+.B \-\-once
+prints one snapshot and exits, for scripts. Needs podman. The live view needs
+an interactive terminal.
+.PP
+.B Examples:
+.RS 4
+.nf
+podmon            # live dashboard, running containers
+podmon \-a         # include stopped containers
+podmon \-\-once     # one snapshot to stdout
+podmon \-r         # start on images/volumes/networks
+.fi
+.RE
+.RE
+.
+.SS Network Functions
+.
+.TP
+.B port
+<port-number>
+.RS
+Check what is running on a specific port
+.PP
+.B Example:
+.RS 4
+port 3000
+.RE
+.PP
+Shows PID, process name, and user
+.RE
+.
+.TP
+.B killport
+<port-number>
+.RS
+Kill process running on a specific port
+.PP
+.B Example:
+.RS 4
+killport 3000
+.RE
+.PP
+Force kills process and shows confirmation
+.RE
+.
+.TP
+.B myip
+.RS
+Get public IP address
+.PP
+Fetches from AWS checkip service
+.br
+Automatically copies to clipboard
+.RE
+.
+.TP
+.B loadtest
+[options]
+.RS
+Load-test any curl command with
+.B k6 .
+Reads a curl from the clipboard (browser DevTools \(-> Copy \(-> Copy as cURL,
+or Postman/Insomnia), or from stdin when the input is piped, parses its method,
+URL, headers and body, generates a k6 script and runs it.
+.PP
+.B Options:
+.RS 4
+.PD 0
+.TP 20
+.B \-c, \-\-concurrent N
+Concurrent virtual users (default 10)
+.TP
+.B \-t, \-\-time DUR
+Test duration, e.g. 30s 2m 1h (default 10s)
+.TP
+.B \-n, \-\-requests N
+Total request count; switches to a fixed-count run and uses
+.B \-\-time
+as a safety cap (default: off)
+.TP
+.B \-\-ramp
+Ramp VUs up \(-> hold \(-> down over the duration (default, time mode only)
+.TP
+.B \-\-no\-ramp
+Hold a constant VU count instead of ramping
+.TP
+.B \-m, \-\-max\-time DUR
+Any response slower than this fails the run, e.g. 500ms 1s 2s (default 1s)
+.TP
+.B \-h, \-\-help
+Show usage
+.PD
+.RE
+.PP
+.B Examples:
+.RS 4
+loadtest
+.br
+loadtest \-c 50 \-t 30s
+.br
+loadtest \-n 1000 \-c 20
+.br
+loadtest \-c 100 \-t 1m \-m 800ms
+.RE
+.PP
+Requires
+.B k6
+(install via
+.I paru \-S k6\-bin )
+and
+.BR python3 .
+The pasted curl command is only parsed, never run: text containing shell
+syntax such as
+.BR ; ,
+.B |
+or
+.B $( )
+is refused.
+The run exits non-zero if the max-time threshold is breached \(em usable as a
+CI/SLO gate.
+.RE
+.
+.TP
+.B loadtest-cmp
+[options]
+.RS
+Load-test
+.B two
+curl commands and compare them side by side. Prompts for curl A and curl B
+(paste each, then an empty line), runs them
+.B sequentially
+with the same load profile \(em so each gets the machine to itself \(em then
+prints a comparison table of throughput, latency (avg/p95/max) and error rate,
+with a winner decided by p95 latency.
+.PP
+Accepts the same options as
+.B loadtest
+.RB ( \-c ,
+.BR \-t ,
+.BR \-n ,
+.BR \-\-ramp / \-\-no\-ramp ,
+.BR \-m ),
+applied identically to both requests.
+.PP
+.B Example:
+.RS 4
+loadtest\-cmp \-c 50 \-t 30s
+.RE
+.PP
+Exits non-zero if either side breaches the max-time threshold. The comparison
+table uses
+.B python3
+when available (falls back to raw k6 summaries otherwise).
+.RE
+.
+.SS Terraform Functions
+.
+.TP
+.B tfw
+[workspace-name]
+.RS
+Terraform workspace switcher
+.PP
+.B Usage:
+.RS 4
+.B tfw
+\- lists available workspaces
+.br
+.B tfw production
+\- switches to production workspace
+.RE
+.RE
+.
+.TP
+.B tfviz
+[plan-file]
+.RS
+Visualize a Terraform plan using Rover (Docker-based).
+Generates a JSON plan and launches Rover at http://localhost:9000.
+.PP
+.B Usage:
+.RS 4
+.B tfviz
+\- runs terraform plan -lock=false, converts to JSON, launches Rover
+.br
+.B tfviz plan.out
+\- converts existing plan file to JSON and launches Rover
+.RE
+.PP
+.B Requirements:
+terraform, docker, initialized .terraform/ directory
+.RE
+.
+.SS Environment Functions
+.
+.TP
+.B dotenv
+[file]
+.RS
+Load variables from a .env file into the current shell environment.
+Skips comments and blank lines. Defaults to
+.I .env
+in the current directory if no file is specified.
+.PP
+.B Examples:
+.RS 4
+.nf
+dotenv              # load .env
+dotenv staging.env  # load specific file
+.fi
+.RE
+.RE
+.
+.SS System Functions
+.
+.TP
+.B bwu \fR[\fI--forget\fR]
+.RS
+Unlock the Bitwarden CLI once and keep the session key in the system keyring
+(KWallet, via Secret Service). Every new interactive shell loads it into
+.B BW_SESSION
+(see
+.IR conf.d/bitwarden.fish ),
+so
+.B bw
+stays unlocked until you lock it. Run again after
+.B bw lock
+or a vault timeout to re-unlock.
+.B --forget
+locks the vault and removes the stored session.
+.PP
+.B Examples:
+.RS 4
+.nf
+bwu              # unlock once, reused by all shells
+bw get password github
+bwu --forget     # lock and forget the session
+.fi
+.RE
+.RE
+.
+.TP
+.B ina-cli
+<command>
+.RS
+Manage the ina-cli install. Commands:
+.RS 4
+.B update
+\- git pull the repo, then redeploy the components you installed
+.br
+.B install
+\- re-run the interactive installer (add or remove components)
+.br
+.B uninstall
+\- remove every installed file and restore your backup (local.fish is kept)
+.br
+.B check
+\- compare deployed configs with the repo
+.br
+.B doctor
+\- run \fBina-doctor\fR
+.br
+.B tools
+\- list optional tools that are missing
+.br
+.B version
+,
+.B docs
+,
+.B dir
+\- version, this manual, the repo path
+.br
+.B prompt
+\- print the snippet from
+.I docs/PROMPT.md
+that tells AI coding assistants (Claude Code, Codex, Antigravity) to use the modern tools; append it to their instructions:
+.B ina-cli prompt >> ~/.claude/CLAUDE.md
+.RE
+.RE
+.
+.TP
+.B ina-doctor
+.RS
+Read-only health check of the ina-cli setup. Checks the repository (uncommitted
+and unpushed work), drift between the repo's
+.I configs/
+and
+.I ~/.config
+(files that differ or were never deployed), whether the man page is installed
+and current, core and modern tools, AI API keys and the age of the
+.B ai-bench
+cache, the SSH agent and its loaded keys, and that git's pager is delta.
+Prints \(lq\(OK\(rq/\(lq!\(rq/\(lq\(mu\(rq per check with the command that fixes it, and exits 1
+when there is a problem (warnings alone exit 0). The repository path comes from
+.B $INA_CLI_DIR
+(default
+.IR ~/.local/share/ina\-cli ; set by the installer).
+.RE
+.
+.TP
+.B ksession \fIsave\fR|\fIload\fR|\fIlist\fR|\fIclose\fR|\fIrm\fR [\fIname\fR]
+.RS
+Save and restore kitty sessions: every OS window, tab, split layout, working
+folder and running program. Sessions are files in
+.IR ~/.local/share/kitty/sessions/ .
+.B save
+replaces a session with the same name;
+.B load
+without a name shows a picker, and switches to the session if it is already
+open;
+.B close
+without a name closes the current session's windows. Restoring re-runs the
+programs that were running when you saved (the window that ran
+.B ksession save
+is restored as a plain shell). Same as
+.B F7 s
+/
+.B F7 r
+/
+.B F7 x
+in kitty. Needs kitty remote control.
+.PP
+.B Examples:
+.RS 4
+.nf
+ksession save work     # store the current layout as "work"
+ksession load work     # restore it (or: ksession load, then pick)
+ksession list
+ksession close         # close the current session's windows
+ksession rm work
+.fi
+.RE
+.RE
+.
+.TP
+.B tabcolor \fR[\fIcolor\fR|reset]
+.RS
+Color the current kitty tab. With no argument picks a random theme accent;
+pass a color (e.g.
+.B tabcolor #f38ba8\fR) to choose one, or
+.B tabcolor reset
+to restore the theme colors. Bound to
+.B Ctrl+Alt+]
+in kitty. Requires kitty remote control.
+.RE
+.
+.TP
+.B install-deb
+<package.deb>
+.RS
+Arch-based systems: convert a Debian package with \fBdebtap\fR and install it with pacman (needs debtap from the AUR).
+.RE
+.
+.TP
+.B sysupdate
+[\-r|\-s] [\-\-f] [\-\-nc]
+.RS
+Update all package managers and firmware, then run optional cleanup
+.PP
+.B Update Priority:
+.RS 4
+1. System packages (yay/paru/pacman) \- Updates Arch + AUR
+.br
+2. Flatpak packages
+.br
+3. Homebrew packages (if installed)
+.br
+4. Firmware updates (fwupdmgr) \- UEFI, device firmware
+.RE
+.PP
+.B Efficiency:
+.RS 4
+Uses AUR helper (yay/paru) first, which updates both official repos AND AUR packages in one pass, avoiding redundant updates. Falls back to pacman if no AUR helper is installed.
+.RE
+.PP
+.B Behavior:
+.RS 4
+Default: Asks if you want to reboot/shutdown/do nothing
+.br
+Option \-r: Force reboot after updates (no prompt)
+.br
+Option \-s: Force shutdown after updates (no prompt)
+.br
+Can interrupt with Ctrl+C during countdown
+.br
+Asks for the sudo password once at the start (kept alive for the whole run); reboot/shutdown use systemctl, which needs no password on a local session
+.RE
+.PP
+.B Cleanup:
+.RS 4
+After updating, offers four cleanup steps (each asks y/N):
+.br
+1. Packages \- remove orphans (pacman \-Qtdq), trim pacman cache (paccache \-rk2)
+.br
+2. Docker \- docker system prune (stopped containers, dangling images, unused networks; volumes untouched)
+.br
+3. Node \- clean npm/pnpm/yarn caches
+.br
+4. Temp files \- sudo systemd\-tmpfiles \-\-clean (applies configured aging rules)
+.br
+Option \-\-f: Run all cleanup steps without asking
+.br
+Option \-\-nc: Skip cleanup entirely
+.RE
+.RE
+.
+.TP
+.B which
+<command>
+.RS
+Enhanced which command
+.PP
+Shows aliases, functions, and executables
+.br
+Displays function source with syntax highlighting
+.br
+Uses bat if available, otherwise fish_indent
+.RE
+.
+.TP
+.B start_agent
+.RS
+Start SSH agent and load keys
+.PP
+.B Actions:
+.RS 4
+Loads the keys named in \fBINA_SSH_KEYS\fR (file names under ~/.ssh, set in
+local.fish), or every private key in ~/.ssh that has a matching .pub
+.br
+Saves agent environment to ~/.ssh/agent.env
+.br
+Auto-invoked by SSH agent startup script
+.RE
+.RE
+.
+.TP
+.B ssh
+<args>
+.RS
+Wrapper around ssh that forces TERM=xterm-256color
+.PP
+.B Why:
+.RS 4
+Kitty sets TERM=xterm-kitty locally, but most remote hosts lack the
+xterm-kitty terminfo entry, which breaks TUI rendering on the remote.
+This wrapper exports TERM=xterm-256color only for the ssh subprocess,
+leaving the local Kitty session's TERM untouched.
+.RE
+.PP
+.B Note:
+.RS 4
+For full Kitty feature support over SSH (images, hyperlinks), prefer
+\fIkitten ssh\fR, which copies the xterm-kitty terminfo to the remote.
+.RE
+.RE
+.
+.SH PODMAN RESOURCE LIMITS
+Optional component (Linux with systemd). Rootless podman runs every container
+in the user manager's
+.BR user.slice ,
+while desktop applications run in
+.BR app.slice .
+The drop-in
+.I ~/.config/systemd/user/user.slice.d/50\-podman\-limits.conf
+limits all containers together; the installer asks for the values (or reads
+.B INA_PODMAN_MEMORY
+and
+.BR INA_PODMAN_CPUS )
+and runs
+.BR "systemctl \-\-user daemon\-reload" :
+.TP
+.B MemoryHigh
+Soft cap (default 8G): above it the kernel reclaims container memory (page
+cache first) instead of pushing the desktop into swap. It is not a kill limit.
+.TP
+.B AllowedCPUs
+Optional CPU pinning, e.g. efficiency cores only, so performance cores stay
+free for the desktop and builds. Find your core layout with
+.BR "lscpu \-e" .
+.PP
+Changes apply to running containers without a restart. Check them with
+.B systemctl \-\-user show user.slice \-p AllowedCPUs \-p MemoryHigh
+or inside a container with
+.BR nproc .
+Lift them for the current session with
+.BR "systemctl \-\-user set\-property \-\-runtime user.slice AllowedCPUs= MemoryHigh=infinity" .
+.
+.SH KITTY TERMINAL CONFIGURATION
+.
+.SS Font Setup
+.TP
+.B Font Family
+JetBrainsMono Nerd Font (11pt)
+.TP
+.B Line Height
+1.2x spacing (20% adjustment) - recommended by JetBrains for optimal readability
+.TP
+.B Text Rendering
+Sharp, crisp text with disabled font smoothing (text_composition_strategy 1 0)
+.TP
+.B Font Features
+No special bold/italic variants - using default JetBrainsMono styling
+.br
+Nerd Font icons and glyphs fully supported via symbol maps
+.
+.SS Color Scheme
+.TP
+.B Catppuccin Mocha
+Dark theme with pastel colors, optimized for readability and eye comfort
+.
+.SS Performance
+.TP
+.B Repaint Delay
+10ms
+.TP
+.B Input Delay
+3ms
+.TP
+.B Sync to Monitor
+Enabled
+.TP
+.B Scrollback
+10,000 lines
+.
+.SS Command Notifications
+.PP
+.B notify_on_cmd_finish invisible 20
+means that when a command that ran for 20 seconds or more finishes in a window you
+can't see (an inactive tab, or a hidden Kitty window), Kitty sends a desktop
+notification. Needs
+.BR "shell_integration enabled" ,
+which is set.
+.
+.SS Cursor Configuration
+.TP
+.B Cursor Shape
+Beam (vertical line) for improved text editing visibility
+.TP
+.B Cursor Blink
+Fast blinking (500ms interval) - never stops blinking
+.TP
+.B Blink Interval
+0.5 seconds (cursor_blink_interval 0.5)
+.
+.SH FISH KEYBINDINGS
+.PP
+Keyboard shortcuts for interactive AI assistance within the Fish shell.
+.
+.TP
+.B Ctrl+Insert
+Replace the current command line buffer (natural language or a mistyped command) with a single executable shell command. Positions the cursor at the end of the command ready for execution with Enter or inline editing.
+.TP
+.B Ctrl+G
+On an empty prompt, automatically diagnose and suggest a fix for the last failed command using its exact exit code and command line captured from the \fBfish_postexec\fR event. On a non-empty prompt, cancels the current line.
+.
+.SH KITTY KEYBINDINGS
+.PP
+Keyboard shortcuts for efficient terminal workflow. Kitty organizes shortcuts by functional category:
+.
+.SS Clipboard Operations
+.TP
+.B Ctrl+Shift+C
+Copy selection to clipboard
+.TP
+.B Ctrl+Shift+V
+Paste from clipboard
+.TP
+.B Shift+Insert
+Paste from primary selection
+.
+.SS Scrolling & Scrollback
+.TP
+.B Ctrl+Shift+Up
+Scroll up one line
+.TP
+.B Ctrl+Shift+Down
+Scroll down one line
+.TP
+.B Ctrl+Shift+Page Up
+Scroll up one page
+.TP
+.B Ctrl+Shift+Page Down
+Scroll down one page
+.TP
+.B Ctrl+Shift+Home
+Scroll to top of scrollback buffer
+.TP
+.B Ctrl+Shift+End
+Scroll to bottom of scrollback buffer
+.TP
+.B Ctrl+Shift+H
+Show full scrollback buffer in overlay pager
+.TP
+.B Ctrl+Shift+G
+Show output of the last shell command in pager overlay
+.TP
+.B Ctrl+Shift+Z
+Jump to previous shell prompt
+.TP
+.B Ctrl+Shift+X
+Jump to next shell prompt
+.
+.SS Window Management
+.TP
+.B Ctrl+Shift+Enter
+Open new window in current working directory
+.TP
+.B Ctrl+Shift+N
+Open new OS window (separate terminal window)
+.TP
+.B Ctrl+Shift+W
+Close focused window
+.TP
+.B Ctrl+Shift+]
+Switch to next window
+.TP
+.B Ctrl+Shift+[
+Switch to previous window
+.TP
+.B Ctrl+Shift+F
+Move focused window forward in layout
+.TP
+.B Ctrl+Shift+B
+Move focused window backward in layout
+.TP
+.B Ctrl+Shift+`
+Move focused window to the top
+.TP
+.B Ctrl+Shift+R
+Start interactive window resizing mode
+.TP
+.B Ctrl+Shift+1 \- 9
+Focus window number 1 through 9
+.TP
+.B Ctrl+Shift+M > M
+Merge every tab of the current OS window into the current tab as splits
+(use \fBCtrl+Shift+L\fR to cycle layouts afterwards)
+.TP
+.B Ctrl+Shift+M > T
+Move the focused window into another tab (shows a tab picker)
+.TP
+.B Ctrl+Shift+M > N
+Split the focused window out into its own new tab
+.TP
+.B Ctrl+Shift+M > O
+Split the focused window out into its own OS window
+.TP
+.B Ctrl+Shift+M > W
+Move the whole current tab into another OS window (shows a picker)
+.TP
+.B Ctrl+Shift+M > A
+Merge every other kitty OS window into the current one (their tabs move here).
+Only windows of the same kitty process can merge; the kitty launchers are
+installed with \fB\-\-single\-instance\fR so new windows share one process.
+.
+.SS Tab Management
+.TP
+.B Ctrl+Shift+T
+Open new tab in current working directory
+.TP
+.B Ctrl+Shift+Q
+Close current tab
+.TP
+.B Ctrl+W
+Close current tab (alternative shortcut)
+.TP
+.B Ctrl+Shift+Right
+Switch to next tab
+.TP
+.B Ctrl+Shift+Left
+Switch to previous tab
+.TP
+.B Ctrl+Shift+.
+Move tab forward
+.TP
+.B Ctrl+Shift+,
+Move tab backward
+.TP
+.B Ctrl+Shift+Alt+T
+Set custom title for active tab
+.TP
+.B Ctrl+Alt+]
+Color the focused tab with a random theme accent (see
+.B tabcolor\fR)
+.
+.SS Sessions
+.TP
+.B F7 \fRthen\fB s
+Save all windows, tabs, splits, folders and running programs as a named session
+(see
+.B ksession\fR)
+.TP
+.B F7 \fRthen\fB r
+Pick a saved session and restore it
+.TP
+.B F7 \fRthen\fB x
+Close the current session's windows
+.
+.SS Layout Management
+.TP
+.B Ctrl+Shift+L
+Cycle to next window layout (tall, fat, grid, splits, stack)
+.TP
+.B Ctrl+Shift+;
+Switch to last used layout
+.
+.SS Font Size Control
+.TP
+.B Ctrl+Shift+Equal \fR(or \fBCtrl+Shift++\fR)
+Increase font size (+1.0pt)
+.TP
+.B Ctrl+Shift+Minus
+Decrease font size (\-1.0pt)
+.TP
+.B Ctrl+Shift+0 \fR(or \fBCtrl+Shift+Backspace\fR)
+Reset font size to default
+.
+.SS Search & Selection
+.TP
+.B Ctrl+Shift+/
+Launch interactive search in scrollback buffer via less overlay (\fBless +G \-R\fR)
+.TP
+.B Ctrl+Shift+S
+Keyboard selection mode with \fBox\fR viewer (read-only copy mode)
+.
+.SS Kitten Hints (URL & Text Picker)
+.TP
+.B Ctrl+Shift+E
+Auto-detect URLs on screen and open in browser
+.TP
+.B Ctrl+Shift+P, F
+Path mode: select and insert file path from terminal screen
+.TP
+.B Ctrl+Shift+P, H
+Hash mode: select and insert git commit hash or SHA
+.TP
+.B Ctrl+Shift+P, L
+Line mode: select and insert entire line from scrollback
+.TP
+.B Ctrl+Shift+P, W
+Word mode: select and insert word from terminal screen
+.TP
+.B Ctrl+Shift+P, N
+Line number mode: select file:line and open in editor
+.TP
+.B Ctrl+Shift+P, Y
+Hyperlink mode: select and open terminal hyperlinks
+.
+.SS Configuration & Terminal Control
+.TP
+.B F1
+Show this manual in an overlay window (\fBman ina-cli\fR)
+.TP
+.B Ctrl+Shift+F2
+Edit Kitty configuration file (\fI~/.config/kitty/kitty.conf\fR)
+.TP
+.B Ctrl+Shift+F5
+Reload Kitty configuration in-place without restarting
+.TP
+.B Ctrl+Shift+F6
+Debug Kitty configuration (inspect active options and errors)
+.TP
+.B Ctrl+Shift+Escape
+Open interactive Kitty shell control window
+.TP
+.B Ctrl+Shift+U
+Unicode input dialog (search and insert symbols/emojis)
+.TP
+.B Ctrl+Shift+F11
+Toggle fullscreen mode
+.TP
+.B Ctrl+Shift+K
+Clear terminal screen and active scrollback buffer
+.TP
+.B Ctrl+Shift+Delete
+Reset terminal state (hard reset)
+.
+.SS Docker Quick-Launch
+.TP
+.B Ctrl+Shift+D, D
+Open new tab with \fBdocker ps \-a\fR
+.TP
+.B Ctrl+Shift+D, C
+Open new tab with \fBdocker compose ps\fR
+.TP
+.B Ctrl+Shift+D, L
+Open new tab with \fBdocker logs \-f\fR
+.
+.SH ENVIRONMENT SETUP
+.
+.SS Environment Variables
+.TP
+.B PNPM_HOME
+~/.local/share/pnpm, set when that directory exists.
+.I $PNPM_HOME/bin
+(where
+.B pnpm add \-g
+installs CLIs) is appended to PATH.
+.TP
+.B mise
+Version manager for node, python and terraform. Activated in
+.I conf.d/00\-environment.fish
+and configured in
+.IR ~/.config/mise/config.toml .
+Replaces the former nvm and pyenv setup.
+.RS
+.PP
+.nf
+mise use \-g node@lts        # set the global node version
+mise use \-g python@latest   # set the global python version
+mise ls                     # list installed runtimes
+.fi
+.RE
+.TP
+.B Homebrew
+Shell environment from /opt/homebrew or /usr/local (macOS), or
+/home/linuxbrew/.linuxbrew (Linux)
+.TP
+.B zoxide
+Initialised when installed. Adds
+.B z
+<query> (jump to the best-ranked matching directory you have visited) and
+.B zi
+(pick one with fzf).
+.B cd
+itself is unchanged.
+.TP
+.B direnv
+Hooked in when installed: loads a directory's
+.I .envrc
+on cd and unloads it on leaving. Run
+.B direnv allow
+once per
+.I .envrc
+to trust it.
+.TP
+.B Custom PATH
+~/.local/bin is added (the installer links fd/bat there on Debian/Ubuntu).
+Add your own entries in local.fish
+.
+.SS SSH Agent
+.TP
+.B Auto-start
+SSH agent starts automatically with Fish
+.TP
+.B Persistence
+Agent variables stored in ~/.ssh/agent.env
+.TP
+.B Auto-load Keys
+Loads \fBINA_SSH_KEYS\fR, or every ~/.ssh key with a matching .pub
+.TP
+.B Process Check
+Verifies agent is alive, restarts if dead
+.
+.SH FILES
+.TP
+.I ~/.config/fish/conf.d/*.fish
+Auto-loaded configuration modules (aliases, environment). ina-cli does not
+touch your
+.IR config.fish .
+.TP
+.I ~/.config/fish/functions/*.fish
+Custom Fish shell functions
+.TP
+.I ~/.config/kitty/kitty.conf
+Kitty terminal configuration (optional component)
+.TP
+.I ~/.config/starship.toml
+Starship prompt configuration (optional component)
+.TP
+.I ~/.config/ina-cli/local.fish
+Your personal settings (never overwritten)
+.TP
+.I ~/.config/ina-cli/manifest
+Every file the installer deployed (used by uninstall and check)
+.TP
+.I ~/.config/ina-cli/backups/
+Your original files, saved before ina-cli first replaced them
+.TP
+.I ~/.ssh/agent.env
+SSH agent environment variables
+.TP
+.I $INA_CLI_DIR
+The ina-cli repository (default ~/.local/share/ina-cli)
+.
+.SH EXAMPLES
+.PP
+Common workflows and usage patterns.
+.
+.SS Quick Git Workflow
+.PP
+.RS 4
+.nf
+cd ~/Projects/my-project
+gcnb feature/new-awesome-feature
+# make changes
+gacp "implemented awesome feature"
+.fi
+.RE
+.
+.SS Docker Development
+.PP
+.RS 4
+.nf
+ds mysql redis           # start mysql and redis
+ds mysql redis \-s        # stop mysql and redis
+ds \-s                    # stop all services
+ds ps                    # list available services
+dcrebuild
+dstopall
+dclean
+.fi
+.RE
+.
+.SS AWS Profile Management
+.PP
+.RS 4
+.nf
+awsp                    # list profiles
+awsp production         # switch to production
+awswho                  # verify current identity
+.fi
+.RE
+.
+.SS System Maintenance
+.PP
+.RS 4
+.nf
+sysupdate               # update all, ask per cleanup step, ask reboot/shutdown
+sysupdate \-r            # update all and force reboot
+sysupdate \-s            # update all and force shutdown
+sysupdate \-\-f           # update all, clean up without asking
+sysupdate \-\-nc          # update all, skip cleanup
+.fi
+.RE
+.
+.SS File Operations
+.PP
+.RS 4
+.nf
+ff "package.json"       # find package.json files
+fdir "node_modules"     # find node_modules dirs
+mkcd ~/Projects/new     # create and enter dir
+extract archive.tar.gz  # extract archive
+.fi
+.RE
+.
+.SS Network Debugging
+.PP
+.RS 4
+.nf
+port 3000               # check what's on port 3000
+killport 3000           # kill process on port 3000
+myip                    # get public IP
+localip                 # get local IP
+.fi
+.RE
+.
+.SH AUTHOR
+.PP
+Naveed Ahmed and contributors.
+.br
+https://github.com/iinaveedahmed/ina-cli
+.
+.SH SEE ALSO
+.BR fish (1),
+.BR kitty (1),
+.BR starship (1),
+.BR git (1),
+.BR docker (1),
+.BR terraform (1)
+.
+.SH COPYRIGHT
+.PP
+MIT License. See LICENSE in the repository.
+.
+.SH NOTES
+.TP
+.B Maintenance
+To update this documentation after configuration changes, see:
+.RS
+.I $INA_CLI_DIR/.github/CONTRIBUTING.md
+.RE
+.TP
+.B Backups
+All configurations are version-controlled in the ina-cli project directory.
+.TP
+.B Updates
+Run
+.B sysupdate
+to update all package managers and configurations.
+.TP
+.B Quick Help
+Press
+.B F1
+in Kitty to view this manual anytime.
