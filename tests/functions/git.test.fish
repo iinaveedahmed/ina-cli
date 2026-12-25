@@ -95,8 +95,18 @@ function test_gdiff_help_lists_all_shortcuts
     assert_eq "$out" (gdiff -h | string join ' ')
 end
 
+# glo/gdiff check `command -v fzf` (real executables only) before anything
+# else. A stub on PATH lets the "outside a repo" checks run where fzf is missing.
+function _with_fzf_stub
+    set -l d (command mktemp -d)
+    printf '#!/bin/sh\nexit 0\n' >$d/fzf
+    chmod +x $d/fzf
+    set -gx PATH $d $PATH
+end
+
 function test_gdiff_outside_repo_errors
     source configs/functions/gdiff.fish
+    _with_fzf_stub
     with_tmpdir >/dev/null
     set -l err (gdiff 2>&1)
     assert_status 1 $status
@@ -140,6 +150,7 @@ end
 
 function test_glo_outside_repo_errors
     source configs/functions/glo.fish
+    _with_fzf_stub
     with_tmpdir >/dev/null
     set -l err (glo 2>&1)
     assert_status 1 $status
