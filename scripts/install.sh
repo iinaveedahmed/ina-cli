@@ -941,15 +941,28 @@ deploy() {
 # ------------------------------------------------------------------------------
 # Finish: default shell + next steps
 # ------------------------------------------------------------------------------
+# The account's login shell (what chsh changes), not $SHELL: $SHELL is inherited
+# from whatever started the installer and can differ from the account setting.
+login_shell() {
+    local sh=""
+    if command -v getent >/dev/null 2>&1; then
+        sh="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"
+    elif command -v dscl >/dev/null 2>&1; then
+        sh="$(dscl . -read "/Users/$(id -un)" UserShell 2>/dev/null | awk '{print $2}')"
+    fi
+    printf '%s' "${sh:-${SHELL:-sh}}"
+}
+
 finish() {
     step "Done"
     local fish_bin; fish_bin="$(command -v fish || true)"
+    local cur_shell; cur_shell="$(basename "$(login_shell)")"
     if [ -z "$fish_bin" ]; then
-        warn "fish isn't installed, so your login shell stays $(basename "${SHELL:-sh}")"
-    elif [ "$(basename "${SHELL:-}")" = fish ]; then
+        warn "fish isn't installed, so your login shell stays $cur_shell"
+    elif [ "$cur_shell" = fish ]; then
         ok "fish is already your login shell"
     elif [ "$ASSUME_YES" = 1 ] && [ "$SET_SHELL" != 1 ]; then
-        note "login shell left as $(basename "${SHELL:-sh}"); pass --default-shell to switch, or run: chsh -s $fish_bin"
+        note "login shell left as $cur_shell; pass --default-shell to switch, or run: chsh -s $fish_bin"
     else
         info "ina-cli lives in fish; making it your login shell means every new terminal starts there."
         if [ "$SET_SHELL" = 1 ] || ask_yn "Make fish your default (login) shell?" y; then
@@ -958,7 +971,7 @@ finish() {
             if chsh -s "$fish_bin" <"${TTY_IN:-/dev/null}"; then ok "login shell is now fish (log out and back in)"
             else warn "chsh failed; run: chsh -s $fish_bin"; fi
         else
-            note "kept $(basename "${SHELL:-sh}"); switch later with: chsh -s $fish_bin"
+            note "kept $cur_shell; switch later with: chsh -s $fish_bin"
         fi
     fi
     printf '\n  %s%sina-cli is ready.%s\n\n' "$C_GREEN" "$C_BOLD" "$C_RESET"
