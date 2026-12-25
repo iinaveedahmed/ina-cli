@@ -5,7 +5,7 @@
 [![Linux](https://img.shields.io/badge/platform-Linux-f9e2af?logo=linux&logoColor=white)](#install)
 [![macOS](https://img.shields.io/badge/platform-macOS-f9e2af?logo=apple&logoColor=white)](#install)
 [![Bash 3.2+](https://img.shields.io/badge/Bash-3.2%2B-fab387?logo=gnubash&logoColor=white)](scripts/install.sh)
-[![tests](https://img.shields.io/badge/tests-passing-a6e3a1?logo=githubactions&logoColor=white)](https://github.com/iinaveedahmed/ina-cli/actions/workflows/test.yml)
+[![tests](https://img.shields.io/github/actions/workflow/status/iinaveedahmed/ina-cli/test.yml?branch=master&label=tests&logo=githubactions&logoColor=white)](https://github.com/iinaveedahmed/ina-cli/actions/workflows/test.yml)
 
 **A batteries-included fish shell setup.** AI that turns plain English into
 one shell command, a live podman dashboard, fzf + delta git browsers, modern
