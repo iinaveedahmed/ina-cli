@@ -188,18 +188,6 @@ footer a { color: var(--subtext0); }
 }
 @keyframes grow { to { transform: scaleX(1); } }
 
-/* drifting colour glows behind the hero */
-.glow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
-.glow i { position: absolute; width: 520px; height: 520px; border-radius: 50%; filter: blur(90px); opacity: .22; }
-.glow i:nth-child(1) { background: var(--mauve); top: -120px; left: -80px; animation: drift1 18s ease-in-out infinite alternate; }
-.glow i:nth-child(2) { background: var(--blue); top: 80px; right: -120px; animation: drift2 22s ease-in-out infinite alternate; }
-.glow i:nth-child(3) { background: var(--pink); top: 360px; left: 35%; width: 380px; height: 380px; opacity: .16; animation: drift3 26s ease-in-out infinite alternate; }
-[data-flavor="latte"] .glow i { opacity: .14; }
-@keyframes drift1 { to { transform: translate(140px, 90px) scale(1.15); } }
-@keyframes drift2 { to { transform: translate(-160px, 60px) scale(.9); } }
-@keyframes drift3 { to { transform: translate(-120px, -80px) scale(1.2); } }
-.herobox { position: relative; isolation: isolate; }
-
 /* shimmering accent */
 h1 .accent { background-size: 220% auto; animation: shimmer 6s linear infinite; }
 @keyframes shimmer { to { background-position: 220% center; } }
@@ -304,7 +292,6 @@ h2::after { content: "▌"; color: var(--mauve); margin-left: .15em; animation: 
 
 <main>
 <div class="herobox">
-<div class="glow" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
   <div class="hero">
     <div>
